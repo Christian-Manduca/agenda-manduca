@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Agenda Manduca Consulting</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--primary:#1a3c6e;--accent:#f0a500;--bg:#f4f6fb;--card:#fff;--text:#1e2a3a;--muted:#6b7280;--border:#e2e8f0;--success:#16a34a;--danger:#dc2626;--warning:#d97706;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:var(--primary);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px}
+.nav-logo{font-weight:700;font-size:1.05rem;letter-spacing:.5px;white-space:nowrap}
+.nav-logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:500;white-space:nowrap;color:rgba(255,255,255,.75);transition:all .2s;border:none;background:transparent}
+.nav-tab:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav-tab.active{background:var(--accent);color:#fff}
+.page{display:none;padding:16px;max-width:1200px;margin:0 auto}
+.page.active{display:block}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.card-title{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:768px){.grid-2,.grid-4{grid-template-columns:1fr}}
+@media(min-width:480px) and (max-width:768px){.grid-2{grid-template-columns:1fr 1fr}.grid-4{grid-template-columns:1fr 1fr}}
+.stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;text-align:center}
+.stat-value{font-size:1.5rem;font-weight:800;color:var(--primary)}
+.stat-label{font-size:.75rem;color:var(--muted);margin-top:4px;font-weight:500}
+.stat.accent .stat-value{color:var(--accent)}.stat.success .stat-value{color:var(--success)}.stat.warning .stat-value{color:var(--warning)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+input,select,textarea{padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.92rem;background:var(--bg);color:var(--text);transition:border-color .2s;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary);background:#fff}
+.btn{padding:11px 20px;border-radius:8px;border:none;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#15305a}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#d4920a}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-sm{padding:6px 12px;font-size:.78rem}
+.btn-outline{background:transparent;border:1.5px solid var(--primary);color:var(--primary)}.btn-outline:hover{background:var(--primary);color:#fff}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th{background:var(--primary);color:#fff;padding:10px 12px;text-align:left;font-weight:600;font-size:.76rem;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:#f8fafc}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:.7rem;font-weight:700}
+.badge-ok{background:#dcfce7;color:#166534}.badge-pend{background:#fef9c3;color:#854d0e}.badge-cancel{background:#fee2e2;color:#991b1b}.badge-conf{background:#dbeafe;color:#1e40af}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-title{font-size:1.1rem;font-weight:700;color:var(--primary)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day-name{text-align:center;font-size:.7rem;font-weight:700;color:var(--muted);padding:4px;text-transform:uppercase}
+.cal-cell{min-height:72px;background:var(--card);border-radius:8px;border:1.5px solid var(--border);padding:4px;cursor:pointer;transition:border-color .2s}
+.cal-cell:hover{border-color:var(--primary)}
+.cal-cell.today{border-color:var(--accent);background:#fffbeb}
+.cal-cell.other-month{opacity:.35}
+.cal-cell.has-events{border-color:var(--primary)}
+.cal-date{font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:2px}
+.cal-cell.today .cal-date{color:var(--accent)}
+.cal-event{font-size:.62rem;background:var(--primary);color:#fff;border-radius:3px;padding:1px 4px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-event.real{background:var(--success)}.cal-event.pend{background:var(--warning)}.cal-event.cancel{background:var(--danger)}
+@media(max-width:600px){.cal-cell{min-height:40px}.cal-event{display:none}.cal-cell.has-events::after{content:'●';color:var(--accent);font-size:.6rem;display:block;text-align:center}}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--radius);padding:24px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal-title{font-size:1.05rem;font-weight:700;color:var(--primary);margin-bottom:16px}
+.modal-close{float:right;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);margin-top:-4px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end}
+.filters .form-group{min-width:130px;flex:1}
+.progress-bar{background:var(--border);border-radius:20px;height:8px;overflow:hidden}
+.progress-fill{background:var(--primary);height:100%;border-radius:20px;transition:width .5s}
+.progress-fill.accent{background:var(--accent)}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.page-header h2{font-size:1.2rem;font-weight:800;color:var(--primary)}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:.9rem}
+.empty-icon{font-size:2.5rem;margin-bottom:8px}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.fab{position:fixed;bottom:20px;right:20px;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:1.6rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.2);z-index:150;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.fab:hover{transform:scale(1.1)}
+.pos{color:var(--success);font-weight:700}.neg{color:var(--danger);font-weight:700}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e2a3a;color:#fff;padding:10px 20px;border-radius:20px;font-size:.85rem;opacity:0;transition:all .3s;z-index:300;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">Agenda <span>MANDUCA CONSULTING</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('agendamentos')">📅 Agendamentos</button>
+      <button class="nav-tab" onclick="showPage('dashboard')">📊 Dashboard</button>
+      <button class="nav-tab" onclick="showPage('cadastro')">➕ Cadastro</button>
+      <button class="nav-tab" onclick="showPage('calendario')">🗓️ Calendário</button>
+    </div>
+  </div>
+</nav>
+
+<!-- AGENDAMENTOS -->
+<div id="page-agendamentos" class="page active">
+  <div class="page-header">
+    <h2>📅 Agendamentos</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-sm" id="btn-gsync" onclick="iniciarSyncGoogle()"
+        style="background:#fff;border:1.5px solid var(--border);color:var(--text);display:flex;align-items:center;gap:6px">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:16px;height:16px">
+        Sincronizar Google
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="abrirConfigGoogle()" title="Configurar integração Google">⚙️</button>
+      <button class="btn btn-accent btn-sm" onclick="exportExcel()">⬇️ Exportar Excel</button>
+    </div>
+  </div>
+  <div class="filters">
+    <div class="form-group"><label>Mês</label><select id="f-mes" onchange="renderAgendamentos()"><option value="">Todos</option></select></div>
+    <div class="form-group"><label>Cliente</label><select id="f-cliente" onchange="renderAgendamentos()"><option value="">Todos</option></select></div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-status" onchange="renderAgendamentos()">
+        <option value="">Todos</option><option>Confirmado</option><option>Realizado</option><option>Pendente</option><option>Cancelado</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Buscar</label><input type="text" id="f-busca" placeholder="Cliente, projeto..." oninput="renderAgendamentos()"></div>
+  </div>
+  <div class="card" style="padding:0"><div class="table-wrap">
+    <table><thead><tr>
+      <th>Mês</th><th>Data</th><th>Dia</th><th>Início</th><th>Fim</th><th>Dur.</th><th>Valor/h</th><th>Total</th><th>Cliente</th><th>Projeto</th><th>Status</th><th>Ações</th>
+    </tr></thead><tbody id="ag-tbody"></tbody></table>
+  </div></div>
+  <div id="ag-empty" class="empty" style="display:none"><div class="empty-icon">📭</div><div>Nenhum agendamento encontrado.</div></div>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:.85rem">
+      <span><strong id="tot-h">0h</strong> horas</span>
+      <span><strong id="tot-v">R$ 0</strong> valor total</span>
+      <span><strong id="tot-n">0</strong> agendamentos</span>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px">
+      <div class="card-title" style="margin-bottom:0">🗓️ Google Agenda — Manduca Consulting</div>
+      <a href="https://calendar.google.com/calendar/r" target="_blank"
+        style="font-size:.78rem;color:var(--primary);font-weight:600;text-decoration:none;padding:5px 10px;border:1.5px solid var(--primary);border-radius:6px;white-space:nowrap">
+        ↗ Abrir no Google
+      </a>
+    </div>
+    <div style="position:relative;width:100%;padding-bottom:56%;min-height:420px">
+      <iframe
+        src="https://calendar.google.com/calendar/embed?src=christian%40manducaconsulting.com&ctz=America%2FSao_Paulo&wkst=1&bgcolor=%23ffffff&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&hl=pt_BR"
+        style="position:absolute;top:0;left:0;width:100%;height:100%;border:none"
+        frameborder="0" scrolling="no">
+      </iframe>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="page-header">
+    <h2>📊 Dashboard</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="dash-mes" onchange="renderDashboard()" style="padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:.85rem"><option value="">Todos os Meses</option></select>
+      <select id="dash-cli" onchange="renderDashboard()" style="padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:.85rem"><option value="">Todos os Clientes</option></select>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px" id="stats-grid">
+    <div class="stat"><div class="stat-value" id="d-h">0h</div><div class="stat-label">Total Horas</div></div>
+    <div class="stat accent"><div class="stat-value" id="d-v">R$ 0</div><div class="stat-label">Faturamento Previsto</div></div>
+    <div class="stat" style="background:var(--primary)">
+      <div class="stat-value" id="d-meta" style="color:#fff;font-size:1.1rem">R$ 0</div>
+      <div class="stat-label" style="color:rgba(255,255,255,.7)">Meta do Período</div>
+      <div style="margin-top:8px">
+        <div class="progress-bar" style="background:rgba(255,255,255,.25)">
+          <div class="progress-fill" id="d-meta-bar" style="width:0%;background:var(--accent)"></div>
+        </div>
+        <div style="font-size:.72rem;color:rgba(255,255,255,.8);margin-top:4px;text-align:right" id="d-meta-pct">0% atingido</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+    <div class="stat success"><div class="stat-value" id="d-r">0</div><div class="stat-label">Realizados</div></div>
+    <div class="stat warning"><div class="stat-value" id="d-p">0</div><div class="stat-label">Pendentes</div></div>
+    <div class="stat" id="stat-saldo">
+      <div class="stat-value" id="d-saldo" style="font-size:1.1rem">R$ 0</div>
+      <div class="stat-label">Saldo vs Meta</div>
+    </div>
+  </div>
+  <style>
+    @media(max-width:600px){#stats-grid,#stats-grid+div{grid-template-columns:1fr!important}}
+    @media(min-width:480px) and (max-width:768px){#stats-grid,#stats-grid+div{grid-template-columns:1fr 1fr!important}}
+  </style>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">💰 Faturamento Previsto × Realizado por Mês</div>
+    <canvas id="ch-pxr"></canvas>
+  </div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">📈 Horas por Mês</div><canvas id="ch-hm"></canvas></div>
+    <div class="card"><div class="card-title">💰 Valor por Cliente</div><canvas id="ch-vc"></canvas></div>
+  </div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card"><div class="card-title">🏷️ Status</div><canvas id="ch-st" style="max-height:220px"></canvas></div>
+    <div class="card"><div class="card-title">📋 Horas por Cliente</div><canvas id="ch-hc"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Metas de Faturamento por Mês</div>
+    <div id="metas-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Previsto × Realizado × Meta por Mês</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Mês</th><th>Agend.</th><th>Realizados</th><th>H.Prev.</th><th>H.Real.</th><th>Val.Prev.</th><th>Val.Real.</th><th>Meta</th><th>% Meta</th><th>Variação</th></tr></thead>
+      <tbody id="pxr-tbody"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🏆 Ranking de Clientes</div>
+    <div id="ranking"></div>
+  </div>
+</div>
+
+<!-- CADASTRO -->
+<div id="page-cadastro" class="page">
+  <div class="page-header"><h2 id="form-title">➕ Novo Agendamento</h2></div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group"><label>Data *</label><input type="date" id="c-data" onchange="autoFill()"></div>
+      <div class="form-group"><label>Dia da Semana</label><input type="text" id="c-dia" readonly></div>
+      <div class="form-group"><label>Mês</label><input type="text" id="c-mes" readonly></div>
+      <div class="form-group"><label>Hora Inicial *</label><input type="time" id="c-ini" onchange="calcDur()"></div>
+      <div class="form-group"><label>Hora Final *</label><input type="time" id="c-fim" onchange="calcDur()"></div>
+      <div class="form-group"><label>Duração</label><input type="text" id="c-dur" readonly></div>
+      <div class="form-group"><label>Valor/Hora (R$) *</label><input type="number" id="c-vh" min="0" step="0.01" oninput="calcTot()"></div>
+      <div class="form-group"><label>Valor Total</label><input type="text" id="c-vt" readonly></div>
+      <div class="form-group"><label>Cliente *</label><input type="text" id="c-cli" list="lst-cli" placeholder="Nome do cliente"><datalist id="lst-cli"></datalist></div>
+      <div class="form-group"><label>Projeto</label><input type="text" id="c-proj" list="lst-proj" placeholder="Nome do projeto"><datalist id="lst-proj"></datalist></div>
+      <div class="form-group"><label>Status</label>
+        <select id="c-stat"><option>Confirmado</option><option>Pendente</option><option>Realizado</option><option>Cancelado</option></select>
+      </div>
+      <div class="form-group full"><label>Observações</label><textarea id="c-obs" rows="2"></textarea></div>
+    </div>
+    <hr class="divider">
+    <div class="btns">
+      <button class="btn btn-primary" onclick="salvar()">💾 Salvar</button>
+      <button class="btn btn-outline" onclick="limpar()">🗑️ Limpar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">👥 Clientes</div>
+    <div id="cli-lista"></div>
+    <hr class="divider">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="n-cli" placeholder="Novo cliente..." style="flex:1;min-width:160px">
+      <input type="number" id="n-vh" placeholder="Valor/h" style="width:120px">
+      <button class="btn btn-primary btn-sm" onclick="addCliente()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDÁRIO -->
+<div id="page-calendario" class="page">
+  <div class="page-header">
+    <h2>🗓️ Calendário</h2>
+    <button class="btn btn-outline btn-sm" onclick="exportExcel()">⬇️ Excel</button>
+  </div>
+  <div class="card">
+    <div class="cal-header">
+      <button class="btn btn-outline btn-sm" onclick="navCal(-1)">◀ Anterior</button>
+      <div class="cal-title" id="cal-title"></div>
+      <button class="btn btn-outline btn-sm" onclick="navCal(1)">Próximo ▶</button>
+    </div>
+    <div class="cal-grid" id="cal-names"></div>
+    <div style="height:8px"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+  <div class="card" style="padding:12px 20px">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;align-items:center">
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--primary);border-radius:3px;margin-right:4px"></span>Confirmado</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--success);border-radius:3px;margin-right:4px"></span>Realizado</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--warning);border-radius:3px;margin-right:4px"></span>Pendente</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--danger);border-radius:3px;margin-right:4px"></span>Cancelado</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIG GOOGLE -->
+<div class="modal-bg" id="modal-google-bg">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-close" onclick="fecharConfigGoogle()">✕</button>
+    <div class="modal-title">⚙️ Integração com Google Agenda</div>
+    <div id="google-config-body">
+      <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:14px;margin-bottom:16px;font-size:.83rem;line-height:1.6;color:#1e40af">
+        <strong>Como configurar (1 vez só):</strong><br>
+        1. Acesse <a href="https://console.cloud.google.com/" target="_blank" style="color:#1e40af;font-weight:700">console.cloud.google.com</a><br>
+        2. Crie um projeto → <strong>APIs e Serviços → Biblioteca</strong> → ative <strong>Google Calendar API</strong><br>
+        3. Vá em <strong>Credenciais → Criar credencial → ID do cliente OAuth</strong><br>
+        4. Tipo: <strong>Aplicativo da Web</strong><br>
+        5. Em "Origens autorizadas", adicione a URL onde abre este arquivo<br>
+        &nbsp;&nbsp;&nbsp;(ex: <code style="background:#dbeafe;padding:1px 4px;border-radius:3px">http://localhost</code> ou o domínio do site)<br>
+        6. Cole o <strong>Client ID</strong> abaixo e salve
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Client ID do OAuth 2.0</label>
+        <input type="text" id="g-client-id" placeholder="xxxxxxxxxxxx-xxxxxxxx.apps.googleusercontent.com"
+          style="font-size:.82rem;font-family:monospace">
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label>Período a importar</label>
+        <select id="g-periodo" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg)">
+          <option value="30">Próximos 30 dias</option>
+          <option value="60">Próximos 60 dias</option>
+          <option value="90">Próximos 90 dias</option>
+          <option value="180" selected>Próximos 6 meses</option>
+          <option value="365">Próximo ano</option>
+        </select>
+      </div>
+      <div id="g-status" style="display:none;padding:10px 14px;border-radius:8px;font-size:.83rem;margin-bottom:12px"></div>
+      <div class="btns">
+        <button class="btn btn-primary" onclick="salvarConfigGoogle()">💾 Salvar e Conectar</button>
+        <button class="btn btn-outline" onclick="fecharConfigGoogle()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<button class="fab" onclick="showPage('cadastro')" title="Novo agendamento">+</button>
+
+<script>
+// ============================================================
+// CONSTANTES
+// ============================================================
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const DIAS_A=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DATA_VERSION = 'maac_v3';
+
+// ============================================================
+// DADOS IMPORTADOS DA PLANILHA (Agenda_Profissional_MAAC_Junho2026.xlsm)
+// ============================================================
+const DADOS_PLANILHA = [
+{"mes":"Maio/2026","mesNum":5,"ano":2026,"data":"2026-05-19","dataFmt":"19/05/2026","dia":"Terça-feira","horaIni":"16:00","horaFim":"22:00","duracao":6,"valorHora":370,"valorTotal":2220,"cliente":"252709 - Unimed Seguradora - Programa de Desenvolvimento de Líderes","projeto":"Aula","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-01","dataFmt":"01/06/2026","dia":"Segunda-feira","horaIni":"07:00","horaFim":"09:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"252709 - Unimed Seguradora - Programa de Desenvolvimento de Líderes","projeto":"Aula","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-01","dataFmt":"01/06/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176019 - PAEX AM (30%) (ROCHA E PAIVA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-02","dataFmt":"02/06/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-02","dataFmt":"02/06/2026","dia":"Terça-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176010 - PAEX Confidence - Ribeirão Preto (DURAO COMERCIO DE ROLAMENTOS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-03","dataFmt":"03/06/2026","dia":"Quarta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"188003 - In Company ME – People (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-05","dataFmt":"05/06/2026","dia":"Sexta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176019 - PAEX AM (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-08","dataFmt":"08/06/2026","dia":"Segunda-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"225507 - PAN Sisen (PEDRINCO PEDREIRAS E INDUSTRIA DE CONCRETO LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-08","dataFmt":"08/06/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-09","dataFmt":"09/06/2026","dia":"Terça-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176006 - PAEX CE (30%) (RR METAL INDUSTRIA E COMERCIO DE FERRAGENS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-10","dataFmt":"10/06/2026","dia":"Quarta-feira","horaIni":"08:30","horaFim":"12:30","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"196020 - PAEX PB (BPX BETS SPORTS GROUP LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-10","dataFmt":"10/06/2026","dia":"Quarta-feira","horaIni":"16:00","horaFim":"20:00","duracao":4,"valorHora":259,"valorTotal":1036,"cliente":"176027 - PAEX PE (30%)","projeto":"Deslocamento / Hora Técnica","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-11","dataFmt":"11/06/2026","dia":"Quinta-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"176027 - PAEX PE (30%) (ASSOCIACAO DAS RELIGIOSAS DA INSTRUCAO CRISTA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-11","dataFmt":"11/06/2026","dia":"Quinta-feira","horaIni":"14:00","horaFim":"18:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"223010 - GE Associado - H. Forte - Pernambuco (30%) (MASTERBOI LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-12","dataFmt":"12/06/2026","dia":"Sexta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"246014 - PAEX GE Associado – ACE Consulting (20%) (COOPERATIVA DOS CAFEICULTORES DA ZONA DE TRES PONTAS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-12","dataFmt":"12/06/2026","dia":"Sexta-feira","horaIni":"16:00","horaFim":"20:00","duracao":4,"valorHora":259,"valorTotal":1036,"cliente":"176027 - PAEX PE (30%)","projeto":"Deslocamento / Hora Técnica","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-15","dataFmt":"15/06/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176006 - PAEX CE (30%) (RR METAL INDUSTRIA E COMERCIO DE FERRAGENS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-16","dataFmt":"16/06/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-17","dataFmt":"17/06/2026","dia":"Quarta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176019 - PAEX AM (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-17","dataFmt":"17/06/2026","dia":"Quarta-feira","horaIni":"16:01","horaFim":"17:01","duracao":1,"valorHora":370,"valorTotal":370,"cliente":"176006 - PAEX CE (30%) (SUPER MERCADO DO POVO LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-18","dataFmt":"18/06/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"TECNORÁDIO","projeto":"PAEX","status":"Pendente","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-18","dataFmt":"18/06/2026","dia":"Quinta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176019 - PAEX AM (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-19","dataFmt":"19/06/2026","dia":"Sexta-feira","horaIni":"14:30","horaFim":"16:30","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"UNIMED - RIO CLARO","projeto":"PAEX","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-22","dataFmt":"22/06/2026","dia":"Segunda-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"225507 - PAN Sisen (PEDRINCO PEDREIRAS E INDUSTRIA DE CONCRETO LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-22","dataFmt":"22/06/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-23","dataFmt":"23/06/2026","dia":"Terça-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"176031 - PAEX BH I (PHD SOLUCOES EM ENGENHARIA SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-23","dataFmt":"23/06/2026","dia":"Terça-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"UNIMED - RIO VERDE","projeto":"PAEX","status":"Pendente","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-24","dataFmt":"24/06/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-24","dataFmt":"24/06/2026","dia":"Quarta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"188003 - In Company ME – People (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-25","dataFmt":"25/06/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-25","dataFmt":"25/06/2026","dia":"Quinta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"UNIMED - RIO VERDE","projeto":"PAEX","status":"Pendente","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-26","dataFmt":"26/06/2026","dia":"Sexta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"246014 - PAEX GE Associado – ACE Consulting (20%) (COOPERATIVA DOS CAFEICULTORES DA ZONA DE TRES PONTAS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-29","dataFmt":"29/06/2026","dia":"Segunda-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196020 - PAEX PB (FAZENDA SANTA TEREZINHA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-29","dataFmt":"29/06/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"UNIMED - RIO VERDE","projeto":"PAEX","status":"Pendente","obs":"","tipo":"Cliente"},
+{"mes":"Junho/2026","mesNum":6,"ano":2026,"data":"2026-06-30","dataFmt":"30/06/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-01","dataFmt":"01/07/2026","dia":"Quarta-feira","horaIni":"12:01","horaFim":"14:01","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-02","dataFmt":"02/07/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"225507 - PAN Sisen (PEDRINCO PEDREIRAS E INDUSTRIA DE CONCRETO LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-03","dataFmt":"03/07/2026","dia":"Sexta-feira","horaIni":"13:00","horaFim":"17:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"252773 - DuPont do Brasil / CORTEVA - Academia de Excelência Marketing Corteva Missão 2","projeto":"Aula","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-06","dataFmt":"06/07/2026","dia":"Segunda-feira","horaIni":"10:30","horaFim":"12:30","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-06","dataFmt":"06/07/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-07","dataFmt":"07/07/2026","dia":"Terça-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"245500 - PAN BH III (REMOTIA INFRAESTRUTURA ENERGETICA SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-08","dataFmt":"08/07/2026","dia":"Quarta-feira","horaIni":"14:00","horaFim":"18:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"196020 - PAEX PB (WANDERLEY CONSTRUCOES E EMPREENDIMENTOS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-14","dataFmt":"14/07/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-16","dataFmt":"16/07/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"225507 - PAN Sisen (PEDRINCO PEDREIRAS E INDUSTRIA DE CONCRETO LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-16","dataFmt":"16/07/2026","dia":"Quinta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"188003 - In Company ME – People (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-22","dataFmt":"22/07/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-22","dataFmt":"22/07/2026","dia":"Quarta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-24","dataFmt":"24/07/2026","dia":"Sexta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"246014 - PAEX GE Associado – ACE Consulting (20%) (COOPERATIVA DOS CAFEICULTORES DA ZONA DE TRES PONTAS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-28","dataFmt":"28/07/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-29","dataFmt":"29/07/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Julho/2026","mesNum":7,"ano":2026,"data":"2026-07-30","dataFmt":"30/07/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-03","dataFmt":"03/08/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-04","dataFmt":"04/08/2026","dia":"Terça-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"245500 - PAN BH III (REMOTIA INFRAESTRUTURA ENERGETICA SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-04","dataFmt":"04/08/2026","dia":"Terça-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"188003 - In Company ME – People (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-10","dataFmt":"10/08/2026","dia":"Segunda-feira","horaIni":"10:30","horaFim":"12:30","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-11","dataFmt":"11/08/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-14","dataFmt":"14/08/2026","dia":"Sexta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"246014 - PAEX GE Associado – ACE Consulting (20%) (COOPERATIVA DOS CAFEICULTORES DA ZONA DE TRES PONTAS LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-24","dataFmt":"24/08/2026","dia":"Segunda-feira","horaIni":"10:30","horaFim":"12:30","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-24","dataFmt":"24/08/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-25","dataFmt":"25/08/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Agosto/2026","mesNum":8,"ano":2026,"data":"2026-08-26","dataFmt":"26/08/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-01","dataFmt":"01/09/2026","dia":"Terça-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"245500 - PAN BH III (REMOTIA INFRAESTRUTURA ENERGETICA SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-03","dataFmt":"03/09/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-03","dataFmt":"03/09/2026","dia":"Quinta-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"188003 - In Company ME – People (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-08","dataFmt":"08/09/2026","dia":"Terça-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-08","dataFmt":"08/09/2026","dia":"Terça-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-15","dataFmt":"15/09/2026","dia":"Terça-feira","horaIni":"08:30","horaFim":"16:30","duracao":8,"valorHora":370,"valorTotal":2960,"cliente":"261565 - Jornada de Desenvolvimento C-Level - Fortaleza - Turma 2","projeto":"Aula","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-17","dataFmt":"17/09/2026","dia":"Quinta-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (LABORATORIO CORTES VILLELA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-23","dataFmt":"23/09/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-28","dataFmt":"28/09/2026","dia":"Segunda-feira","horaIni":"10:30","horaFim":"12:30","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"196000 - PAEX Ace (26%) (PRATICA PRODUTOS SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Setembro/2026","mesNum":9,"ano":2026,"data":"2026-09-28","dataFmt":"28/09/2026","dia":"Segunda-feira","horaIni":"14:00","horaFim":"16:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"176021 - PAEX People In Essence (30%) (PETRA AGREGADOS RJ LTDA)","projeto":"Acompanhamento Gerencial / Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Outubro/2026","mesNum":10,"ano":2026,"data":"2026-10-05","dataFmt":"05/10/2026","dia":"Segunda-feira","horaIni":"10:00","horaFim":"12:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"188003 - In Company ME – People (30%)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Outubro/2026","mesNum":10,"ano":2026,"data":"2026-10-06","dataFmt":"06/10/2026","dia":"Terça-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"245500 - PAN BH III (REMOTIA INFRAESTRUTURA ENERGETICA SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Outubro/2026","mesNum":10,"ano":2026,"data":"2026-10-21","dataFmt":"21/10/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Novembro/2026","mesNum":11,"ano":2026,"data":"2026-11-05","dataFmt":"05/11/2026","dia":"Quinta-feira","horaIni":"09:00","horaFim":"17:00","duracao":8,"valorHora":370,"valorTotal":2960,"cliente":"261545 - Jornada de Desenvolvimento C-Level São Paulo - Turma 5","projeto":"Aula","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Novembro/2026","mesNum":11,"ano":2026,"data":"2026-11-10","dataFmt":"10/11/2026","dia":"Terça-feira","horaIni":"08:00","horaFim":"12:00","duracao":4,"valorHora":370,"valorTotal":1480,"cliente":"245500 - PAN BH III (REMOTIA INFRAESTRUTURA ENERGETICA SA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Novembro/2026","mesNum":11,"ano":2026,"data":"2026-11-18","dataFmt":"18/11/2026","dia":"Quarta-feira","horaIni":"09:00","horaFim":"11:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"235504 - PAN RN - Barros (30%) (HEMOONCO CLINICA DE HEMATOLOGIA E ONCOLOGIA LTDA)","projeto":"Monitoria","status":"Confirmado","obs":"","tipo":"Cliente"},
+{"mes":"Dezembro/2026","mesNum":12,"ano":2026,"data":"2026-12-07","dataFmt":"07/12/2026","dia":"Segunda-feira","horaIni":"08:00","horaFim":"10:00","duracao":2,"valorHora":370,"valorTotal":740,"cliente":"251556 - Jornada de Desenvolvimento C-Level - Porto Alegre","projeto":"Aula","status":"Confirmado","obs":"","tipo":"Cliente"}
+];
+
+// ============================================================
+// ESTADO
+// ============================================================
+let agendamentos = [];
+let clientes = [];
+let metas = {};
+let calYear, calMonth;
+let charts = {};
+let editId = null;
+
+function saveData(){
+  localStorage.setItem('maac_ag', JSON.stringify(agendamentos));
+  localStorage.setItem('maac_cli', JSON.stringify(clientes));
+}
+function saveMetas(){
+  localStorage.setItem('maac_metas', JSON.stringify(metas));
+}
+function saveMeta(mes, val){
+  const v = parseFloat(val);
+  if(!isNaN(v) && v >= 0) metas[mes] = v;
+  else delete metas[mes];
+  saveMetas();
+  renderDashboard();
+}
+
+// INIT — sempre recarrega da planilha se versão diferente
+function init(){
+  const ver = localStorage.getItem('maac_ver');
+  if(ver !== DATA_VERSION){
+    agendamentos = DADOS_PLANILHA.map((d,i)=>({...d, id: 1700000000000+i}));
+    clientes = [];
+    agendamentos.forEach(a=>{
+      if(!clientes.find(c=>c.nome===a.cliente)) clientes.push({nome:a.cliente, valorH:a.valorHora});
+    });
+    saveData();
+    localStorage.setItem('maac_ver', DATA_VERSION);
+  } else {
+    agendamentos = JSON.parse(localStorage.getItem('maac_ag')||'[]');
+    clientes = JSON.parse(localStorage.getItem('maac_cli')||'[]');
+  }
+  metas = JSON.parse(localStorage.getItem('maac_metas')||'{}');
+}
+
+// ============================================================
+// NAVEGAÇÃO
+// ============================================================
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const map={agendamentos:0,dashboard:1,cadastro:2,calendario:3};
+  document.querySelectorAll('.nav-tab')[map[id]].classList.add('active');
+  if(id==='agendamentos'){populaFiltros();renderAgendamentos();}
+  if(id==='dashboard'){populaDashFiltros();renderDashboard();}
+  if(id==='cadastro'){renderCliLista();populaDatalist();}
+  if(id==='calendario'){initCal();renderCal();}
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=err?'#dc2626':'#1e2a3a';
+  t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)';},2500);
+}
+
+// ============================================================
+// FORMULÁRIO
+// ============================================================
+function autoFill(){
+  const v=document.getElementById('c-data').value;
+  if(!v)return;
+  const d=new Date(v+'T12:00:00');
+  document.getElementById('c-dia').value=DIAS[d.getDay()];
+  document.getElementById('c-mes').value=MESES[d.getMonth()]+'/'+d.getFullYear();
+}
+function calcDur(){
+  const i=document.getElementById('c-ini').value, f=document.getElementById('c-fim').value;
+  if(!i||!f)return;
+  const[ih,im]=i.split(':').map(Number),[fh,fm]=f.split(':').map(Number);
+  let m=(fh*60+fm)-(ih*60+im); if(m<0)m+=1440;
+  document.getElementById('c-dur').value=(m/60).toFixed(2)+'h';
+  calcTot();
+}
+function calcTot(){
+  const dur=parseFloat(document.getElementById('c-dur').value)||0;
+  const vh=parseFloat(document.getElementById('c-vh').value)||0;
+  document.getElementById('c-vt').value='R$ '+(dur*vh).toLocaleString('pt-BR',{minimumFractionDigits:2});
+}
+function salvar(){
+  const data=document.getElementById('c-data').value;
+  const ini=document.getElementById('c-ini').value;
+  const fim=document.getElementById('c-fim').value;
+  const cli=document.getElementById('c-cli').value.trim();
+  const vh=parseFloat(document.getElementById('c-vh').value)||0;
+  if(!data||!ini||!fim||!cli){toast('Preencha: Data, Hora Inicial, Hora Final e Cliente.',true);return;}
+  const d=new Date(data+'T12:00:00');
+  const[ih,im]=ini.split(':').map(Number),[fh,fm]=fim.split(':').map(Number);
+  let m=(fh*60+fm)-(ih*60+im); if(m<0)m+=1440;
+  const dur=m/60;
+  const ag={
+    id: editId || Date.now(),
+    mes: MESES[d.getMonth()]+'/'+d.getFullYear(),
+    mesNum:d.getMonth()+1, ano:d.getFullYear(),
+    data, dataFmt:d.toLocaleDateString('pt-BR'),
+    dia:DIAS[d.getDay()], horaIni:ini, horaFim:fim,
+    duracao:parseFloat(dur.toFixed(2)), valorHora:vh,
+    valorTotal:parseFloat((dur*vh).toFixed(2)),
+    cliente:cli, projeto:document.getElementById('c-proj').value.trim(),
+    status:document.getElementById('c-stat').value,
+    obs:document.getElementById('c-obs').value.trim(), tipo:'Cliente'
+  };
+  if(editId){
+    const idx=agendamentos.findIndex(a=>a.id===editId);
+    if(idx>-1) agendamentos[idx]=ag;
+  } else {
+    agendamentos.push(ag);
+    if(!clientes.find(c=>c.nome===cli)) clientes.push({nome:cli,valorH:vh});
+  }
+  saveData(); limpar(); toast('✅ Agendamento salvo!');
+}
+function limpar(){
+  ['c-data','c-ini','c-fim','c-cli','c-proj','c-obs'].forEach(id=>document.getElementById(id).value='');
+  ['c-dia','c-mes','c-dur','c-vt'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-vh').value='';
+  document.getElementById('c-stat').value='Confirmado';
+  document.getElementById('form-title').textContent='➕ Novo Agendamento';
+  editId=null;
+}
+function editar(id){
+  const a=agendamentos.find(x=>x.id===id); if(!a)return;
+  showPage('cadastro');
+  setTimeout(()=>{
+    editId=id;
+    document.getElementById('form-title').textContent='✏️ Editar Agendamento';
+    document.getElementById('c-data').value=a.data; autoFill();
+    document.getElementById('c-ini').value=a.horaIni;
+    document.getElementById('c-fim').value=a.horaFim; calcDur();
+    document.getElementById('c-vh').value=a.valorHora; calcTot();
+    document.getElementById('c-cli').value=a.cliente;
+    document.getElementById('c-proj').value=a.projeto||'';
+    document.getElementById('c-stat').value=a.status;
+    document.getElementById('c-obs').value=a.obs||'';
+  },100);
+}
+function excluir(id){
+  if(!confirm('Excluir este agendamento?'))return;
+  agendamentos=agendamentos.filter(a=>a.id!==id);
+  saveData(); renderAgendamentos(); toast('Excluído.');
+}
+function mudaStatus(id,s){
+  const a=agendamentos.find(x=>x.id===id); if(a){a.status=s;saveData();renderAgendamentos();}
+}
+
+// ============================================================
+// CLIENTES
+// ============================================================
+function addCliente(){
+  const n=document.getElementById('n-cli').value.trim();
+  const v=parseFloat(document.getElementById('n-vh').value)||0;
+  if(!n){toast('Digite o nome.',true);return;}
+  if(clientes.find(c=>c.nome===n)){toast('Já existe.',true);return;}
+  clientes.push({nome:n,valorH:v}); saveData();
+  document.getElementById('n-cli').value=''; document.getElementById('n-vh').value='';
+  renderCliLista(); populaDatalist(); toast('Cliente adicionado.');
+}
+function excluirCli(n){
+  if(!confirm('Remover "'+n+'"?'))return;
+  clientes=clientes.filter(c=>c.nome!==n); saveData(); renderCliLista();
+}
+function renderCliLista(){
+  const el=document.getElementById('cli-lista');
+  if(!clientes.length){el.innerHTML='<div class="empty" style="padding:12px">Nenhum cliente.</div>';return;}
+  el.innerHTML='<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Valor/h</th><th></th></tr></thead><tbody>'+
+    clientes.map(c=>`<tr><td style="font-size:.82rem">${c.nome}</td><td>R$ ${(c.valorH||0).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="excluirCli('${c.nome.replace(/'/g,"\\'")}')">🗑️</button></td></tr>`).join('')+
+    '</tbody></table></div>';
+}
+function populaDatalist(){
+  document.getElementById('lst-cli').innerHTML=clientes.map(c=>`<option value="${c.nome}">`).join('');
+  const ps=[...new Set(agendamentos.map(a=>a.projeto).filter(Boolean))];
+  document.getElementById('lst-proj').innerHTML=ps.map(p=>`<option value="${p}">`).join('');
+}
+
+// ============================================================
+// FILTROS HELPERS
+// ============================================================
+function getMeses(){
+  return [...new Set(agendamentos.map(a=>a.mes))].sort((a,b)=>{
+    const[ma,ya]=a.split('/');const[mb,yb]=b.split('/');
+    return(parseInt(ya)*12+MESES.indexOf(ma))-(parseInt(yb)*12+MESES.indexOf(mb));
+  });
+}
+function getClis(){return[...new Set(agendamentos.map(a=>a.cliente))].sort();}
+function populaFiltros(){
+  const ms=getMeses(),cs=getClis();
+  const fm=document.getElementById('f-mes'),fc=document.getElementById('f-cliente');
+  const cm=fm.value,cc=fc.value;
+  fm.innerHTML='<option value="">Todos os Meses</option>'+ms.map(m=>`<option>${m}</option>`).join('');
+  fc.innerHTML='<option value="">Todos os Clientes</option>'+cs.map(c=>`<option>${c}</option>`).join('');
+  fm.value=cm; fc.value=cc;
+}
+function populaDashFiltros(){
+  const ms=getMeses(),cs=getClis();
+  const dm=document.getElementById('dash-mes'),dc=document.getElementById('dash-cli');
+  const cm=dm.value,cc=dc.value;
+  dm.innerHTML='<option value="">Todos os Meses</option>'+ms.map(m=>`<option>${m}</option>`).join('');
+  dc.innerHTML='<option value="">Todos os Clientes</option>'+cs.map(c=>`<option>${c}</option>`).join('');
+  dm.value=cm; dc.value=cc;
+}
+function filtrado(){
+  const m=document.getElementById('f-mes').value;
+  const c=document.getElementById('f-cliente').value;
+  const s=document.getElementById('f-status').value;
+  const b=(document.getElementById('f-busca').value||'').toLowerCase();
+  return agendamentos.filter(a=>
+    (!m||a.mes===m)&&(!c||a.cliente===c)&&(!s||a.status===s)&&
+    (!b||a.cliente.toLowerCase().includes(b)||(a.projeto||'').toLowerCase().includes(b))
+  );
+}
+
+// ============================================================
+// RENDER AGENDAMENTOS
+// ============================================================
+const BADGE={Confirmado:'badge-conf',Realizado:'badge-ok',Pendente:'badge-pend',Cancelado:'badge-cancel'};
+function renderAgendamentos(){
+  populaFiltros();
+  const data=filtrado().sort((a,b)=>a.data.localeCompare(b.data));
+  const tbody=document.getElementById('ag-tbody');
+  document.getElementById('ag-empty').style.display=data.length?'none':'block';
+  if(!data.length){tbody.innerHTML='';document.getElementById('tot-h').textContent='0h';document.getElementById('tot-v').textContent='R$ 0';document.getElementById('tot-n').textContent='0';return;}
+  document.getElementById('tot-h').textContent=data.reduce((s,a)=>s+a.duracao,0).toFixed(1)+'h';
+  document.getElementById('tot-v').textContent='R$ '+data.reduce((s,a)=>s+a.valorTotal,0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('tot-n').textContent=data.length;
+  tbody.innerHTML=data.map(a=>`<tr>
+    <td>${a.mes}</td><td><strong>${a.dataFmt}</strong></td>
+    <td style="font-size:.75rem;color:var(--muted)">${a.dia.substring(0,3)}</td>
+    <td>${a.horaIni}</td><td>${a.horaFim}</td><td>${a.duracao}h</td>
+    <td>R$ ${a.valorHora.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+    <td><strong>R$ ${a.valorTotal.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong></td>
+    <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${a.cliente}">${a.cliente}</td>
+    <td style="font-size:.78rem;color:var(--muted);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.projeto||'—'}</td>
+    <td><select style="padding:4px 6px;font-size:.76rem;border-radius:6px;border:1.5px solid var(--border)" onchange="mudaStatus(${a.id},this.value)">
+      ${['Confirmado','Realizado','Pendente','Cancelado'].map(s=>`<option${s===a.status?' selected':''}>${s}</option>`).join('')}
+    </select></td>
+    <td><div style="display:flex;gap:4px">
+      <button class="btn btn-outline btn-sm" onclick="editar(${a.id})">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="excluir(${a.id})">🗑️</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function dashData(){
+  const m=document.getElementById('dash-mes').value;
+  const c=document.getElementById('dash-cli').value;
+  return agendamentos.filter(a=>(!m||a.mes===m)&&(!c||a.cliente===c));
+}
+function destroyChart(k){if(charts[k]){charts[k].destroy();delete charts[k];}}
+function renderDashboard(){
+  const data=dashData();
+  const real=data.filter(a=>a.status==='Realizado');
+  const pend=data.filter(a=>a.status==='Pendente');
+  const totalFat = data.reduce((s,a)=>s+a.valorTotal,0);
+  // meses visíveis no filtro atual
+  const mFilt = document.getElementById('dash-mes').value;
+  const mesesVisiveis = mFilt ? [mFilt] : getMeses();
+  const totalMeta = mesesVisiveis.reduce((s,m)=>s+(metas[m]||0),0);
+  const pctMeta = totalMeta ? Math.min((totalFat/totalMeta)*100,100) : 0;
+  const saldo = totalMeta ? totalFat - totalMeta : null;
+
+  document.getElementById('d-h').textContent=data.reduce((s,a)=>s+a.duracao,0).toFixed(1)+'h';
+  document.getElementById('d-v').textContent='R$ '+totalFat.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('d-r').textContent=real.length;
+  document.getElementById('d-p').textContent=pend.length;
+
+  // cards de meta
+  document.getElementById('d-meta').textContent = totalMeta
+    ? 'R$ '+totalMeta.toLocaleString('pt-BR',{minimumFractionDigits:2})
+    : '—';
+  document.getElementById('d-meta-bar').style.width = pctMeta.toFixed(1)+'%';
+  document.getElementById('d-meta-bar').style.background = pctMeta>=100?'#4ade80':'var(--accent)';
+  document.getElementById('d-meta-pct').textContent = totalMeta
+    ? pctMeta.toFixed(0)+'% atingido'
+    : 'Meta não definida';
+  if(saldo !== null){
+    const s=document.getElementById('d-saldo');
+    const st=document.getElementById('stat-saldo');
+    s.textContent=(saldo>=0?'+':'')+'R$ '+Math.abs(saldo).toLocaleString('pt-BR',{minimumFractionDigits:2});
+    s.style.color=saldo>=0?'var(--success)':'var(--danger)';
+    st.style.borderTop=`4px solid ${saldo>=0?'var(--success)':'var(--danger)'}`;
+  } else {
+    document.getElementById('d-saldo').textContent='—';
+    document.getElementById('d-saldo').style.color='var(--muted)';
+    document.getElementById('stat-saldo').style.borderTop='none';
+  }
+  const meses=getMeses();
+  const labels=meses.map(m=>m.split('/')[0].substring(0,3)+'/'+m.split('/')[1].substring(2));
+  destroyChart('pxr');
+  charts['pxr']=new Chart(document.getElementById('ch-pxr'),{type:'bar',
+    data:{labels,datasets:[
+      {label:'Previsto',data:meses.map(m=>agendamentos.filter(a=>a.mes===m).reduce((s,a)=>s+a.valorTotal,0)),backgroundColor:'rgba(26,60,110,.75)',borderRadius:6},
+      {label:'Realizado',data:meses.map(m=>agendamentos.filter(a=>a.mes===m&&a.status==='Realizado').reduce((s,a)=>s+a.valorTotal,0)),backgroundColor:'rgba(22,163,74,.75)',borderRadius:6},
+      {label:'Meta',data:meses.map(m=>metas[m]||null),type:'line',borderColor:'#f0a500',backgroundColor:'rgba(240,165,0,.15)',borderWidth:2.5,pointBackgroundColor:'#f0a500',pointRadius:5,tension:.3,fill:false}
+    ]},
+    options:{responsive:true,plugins:{legend:{position:'top'},tooltip:{callbacks:{label:ctx=>' R$ '+ctx.parsed.y.toLocaleString('pt-BR',{minimumFractionDigits:2})}}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:0})}}}}});
+  destroyChart('hm');
+  charts['hm']=new Chart(document.getElementById('ch-hm'),{type:'bar',
+    data:{labels:meses.map(m=>m.split('/')[0].substring(0,3)+'/'+m.split('/')[1].substring(2)),
+    datasets:[{label:'Horas',data:meses.map(m=>data.filter(a=>a.mes===m).reduce((s,a)=>s+a.duracao,0)),backgroundColor:'#1a3c6e',borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+  const cs=getClis();
+  destroyChart('vc');
+  charts['vc']=new Chart(document.getElementById('ch-vc'),{type:'bar',
+    data:{labels:cs.map(c=>c.length>25?c.substring(0,25)+'…':c),
+    datasets:[{label:'Valor',data:cs.map(c=>data.filter(a=>a.cliente===c).reduce((s,a)=>s+a.valorTotal,0)),backgroundColor:'#f0a500',borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}},indexAxis:'y'}});
+  const sg=['Confirmado','Realizado','Pendente','Cancelado'];
+  destroyChart('st');
+  charts['st']=new Chart(document.getElementById('ch-st'),{type:'doughnut',
+    data:{labels:sg,datasets:[{data:sg.map(s=>data.filter(a=>a.status===s).length),backgroundColor:['#1a3c6e','#16a34a','#d97706','#dc2626']}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+  destroyChart('hc');
+  charts['hc']=new Chart(document.getElementById('ch-hc'),{type:'bar',
+    data:{labels:cs.map(c=>c.length>20?c.substring(0,20)+'…':c),
+    datasets:[{label:'Horas',data:cs.map(c=>data.filter(a=>a.cliente===c).reduce((s,a)=>s+a.duracao,0)),backgroundColor:'#6366f1',borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+  // Card de metas
+  const allMeses = getMeses();
+  const fMeta = document.getElementById('dash-meta-mes') ? document.getElementById('dash-meta-mes').value : '';
+  const mesesMeta = fMeta ? allMeses.filter(m=>m===fMeta) : allMeses;
+  document.getElementById('metas-grid').innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+      <label style="font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase">Filtrar mês</label>
+      <select id="dash-meta-mes" onchange="renderDashboard()"
+        style="padding:7px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:.85rem;background:var(--bg)">
+        <option value="">Todos os meses</option>
+        ${allMeses.map(m=>`<option${m===fMeta?' selected':''}>${m}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
+      ${mesesMeta.map(m=>{
+        const meta = metas[m]||0;
+        const vp = agendamentos.filter(a=>a.mes===m).reduce((s,a)=>s+a.valorTotal,0);
+        const pct = meta ? Math.min((vp/meta)*100,100) : 0;
+        const over = meta && vp >= meta;
+        const metaFmt = meta ? meta.toLocaleString('pt-BR',{minimumFractionDigits:2}) : '';
+        return `<div style="border:1.5px solid var(--border);border-radius:10px;padding:14px">
+          <div style="font-size:.8rem;font-weight:700;color:var(--primary);margin-bottom:10px">${m}</div>
+          <div style="display:flex;align-items:center;gap:0;margin-bottom:10px;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;background:#fff">
+            <span style="padding:7px 10px;background:var(--bg);font-size:.82rem;font-weight:700;color:var(--muted);border-right:1.5px solid var(--border);white-space:nowrap">R$</span>
+            <input type="text" inputmode="decimal"
+              style="flex:1;padding:7px 10px;font-size:.88rem;border:none;background:#fff;outline:none;width:100%"
+              value="${metaFmt}"
+              placeholder="0,00"
+              onfocus="this.select()"
+              onblur="saveMeta('${m}', this.value.replace(/\\./g,'').replace(',','.'))"
+              onkeydown="if(event.key==='Enter'){this.blur()}">
+          </div>
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:6px">
+            Previsto: <strong style="color:var(--text)">R$ ${vp.toLocaleString('pt-BR',{minimumFractionDigits:2})}</strong>
+            ${meta ? ` &nbsp;·&nbsp; <strong style="color:${over?'var(--success)':'var(--warning)'}">
+              ${(vp/meta*100).toFixed(0)}% da meta</strong>` : '<em style="font-size:.72rem">Meta não definida</em>'}
+          </div>
+          ${meta ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct.toFixed(1)}%;background:${over?'var(--success)':'var(--accent)'}"></div></div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  // PxR
+  document.getElementById('pxr-tbody').innerHTML=allMeses.map(m=>{
+    const pr=agendamentos.filter(a=>a.mes===m);
+    const re=pr.filter(a=>a.status==='Realizado');
+    const hp=pr.reduce((s,a)=>s+a.duracao,0);
+    const hr=re.reduce((s,a)=>s+a.duracao,0);
+    const vp=pr.reduce((s,a)=>s+a.valorTotal,0);
+    const vr=re.reduce((s,a)=>s+a.valorTotal,0);
+    const dif=vr-vp;
+    const meta=metas[m]||0;
+    const pctMeta=meta?(vp/meta*100).toFixed(0)+'%':'—';
+    const pctColor=meta&&vp>=meta?'var(--success)':meta&&vp>=meta*0.7?'var(--warning)':'var(--danger)';
+    return`<tr><td><strong>${m}</strong></td><td>${pr.length}</td><td>${re.length}</td>
+      <td>${hp.toFixed(1)}h</td><td>${hr.toFixed(1)}h</td>
+      <td>R$ ${vp.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+      <td>R$ ${vr.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+      <td>${meta?'R$ '+meta.toLocaleString('pt-BR',{minimumFractionDigits:2}):'<span style="color:var(--muted)">—</span>'}</td>
+      <td><strong style="color:${meta?pctColor:'var(--muted)'}">${pctMeta}</strong></td>
+      <td class="${dif>=0?'pos':'neg'}">${dif>=0?'+':''}R$ ${dif.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`;
+  }).join('')||'<tr><td colspan="10" class="empty">Sem dados.</td></tr>';
+  // Ranking
+  const maxV=Math.max(...cs.map(c=>data.filter(a=>a.cliente===c).reduce((s,a)=>s+a.valorTotal,0)),1);
+  document.getElementById('ranking').innerHTML=cs.map(c=>({
+    n:c,h:data.filter(a=>a.cliente===c).reduce((s,a)=>s+a.duracao,0),
+    v:data.filter(a=>a.cliente===c).reduce((s,a)=>s+a.valorTotal,0),
+    q:data.filter(a=>a.cliente===c).length
+  })).sort((a,b)=>b.v-a.v).map((r,i)=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:4px">
+        <span><strong>#${i+1} ${r.n.length>40?r.n.substring(0,40)+'…':r.n}</strong> · ${r.q} ag. · ${r.h.toFixed(1)}h</span>
+        <span style="font-weight:700;color:var(--accent);white-space:nowrap;margin-left:8px">R$ ${r.v.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill accent" style="width:${(r.v/maxV*100).toFixed(1)}%"></div></div>
+    </div>`).join('')||'<div class="empty">Sem dados.</div>';
+}
+
+// ============================================================
+// CALENDÁRIO
+// ============================================================
+function initCal(){
+  if(!calYear){const n=new Date();calYear=n.getFullYear();calMonth=n.getMonth();}
+  document.getElementById('cal-names').innerHTML=DIAS_A.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+}
+function navCal(d){
+  calMonth+=d;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCal();
+}
+function renderCal(){
+  document.getElementById('cal-title').textContent=MESES[calMonth]+' '+calYear;
+  const first=new Date(calYear,calMonth,1).getDay();
+  const days=new Date(calYear,calMonth+1,0).getDate();
+  const prev=new Date(calYear,calMonth,0).getDate();
+  const today=new Date();
+  let html='';
+  for(let i=first-1;i>=0;i--) html+=`<div class="cal-cell other-month"><div class="cal-date">${prev-i}</div></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const ags=agendamentos.filter(a=>a.data===ds);
+    const isT=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===d;
+    html+=`<div class="cal-cell${isT?' today':''}${ags.length?' has-events':''}" onclick="openDay('${ds}')">
+      <div class="cal-date">${d}</div>
+      ${ags.slice(0,2).map(a=>{
+        const cls=a.status==='Realizado'?'real':a.status==='Pendente'?'pend':a.status==='Cancelado'?'cancel':'';
+        return`<div class="cal-event ${cls}">${a.horaIni} ${a.cliente.split(' ')[0]}</div>`;
+      }).join('')}
+      ${ags.length>2?`<div style="font-size:.6rem;color:var(--muted);text-align:right">+${ags.length-2}</div>`:''}
+    </div>`;
+  }
+  const tot=first+days; const rem=tot%7===0?0:7-(tot%7);
+  for(let i=1;i<=rem;i++) html+=`<div class="cal-cell other-month"><div class="cal-date">${i}</div></div>`;
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function openDay(ds){
+  const d=new Date(ds+'T12:00:00');
+  const ags=agendamentos.filter(a=>a.data===ds).sort((a,b)=>a.horaIni.localeCompare(b.horaIni));
+  document.getElementById('modal-title').textContent='📅 '+d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  if(!ags.length){
+    document.getElementById('modal-body').innerHTML=`<div class="empty" style="padding:20px">Sem agendamentos neste dia.</div>
+      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="closeModal();showPage('cadastro');setTimeout(()=>{document.getElementById('c-data').value='${ds}';autoFill();},100)">➕ Criar Agendamento</button>`;
+  } else {
+    document.getElementById('modal-body').innerHTML=ags.map(a=>`
+      <div style="border:1.5px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <strong>${a.horaIni} – ${a.horaFim}</strong>
+          <span class="badge ${BADGE[a.status]||'badge-pend'}">${a.status}</span>
+        </div>
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:4px">${a.cliente}</div>
+        <div style="font-size:.8rem;color:var(--muted)">${a.projeto||'—'} · ${a.duracao}h · R$ ${a.valorTotal.toLocaleString('pt-BR',{minimumFractionDigits:2})}</div>
+        ${a.obs?`<div style="font-size:.78rem;margin-top:6px;color:var(--muted)">${a.obs}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn btn-outline btn-sm" onclick="closeModal();editar(${a.id})">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="excluir(${a.id});renderCal();closeModal()">🗑️</button>
+        </div>
+      </div>`).join('')+
+      `<button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="closeModal();showPage('cadastro');setTimeout(()=>{document.getElementById('c-data').value='${ds}';autoFill();},100)">➕ Adicionar</button>`;
+  }
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-bg').classList.remove('open');}
+document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+// ============================================================
+// EXPORTAR EXCEL
+// ============================================================
+function exportExcel(){
+  if(!agendamentos.length){toast('Sem dados para exportar.',true);return;}
+  const h=['Mês','Data','Dia da Semana','Hora Inicial','Hora Final','Duração (h)','Valor/Hora (R$)','Valor Total (R$)','Cliente','Projeto','Status','Observações'];
+  const rows=agendamentos.sort((a,b)=>a.data.localeCompare(b.data)).map(a=>[
+    a.mes,a.dataFmt,a.dia,a.horaIni,a.horaFim,a.duracao,a.valorHora,a.valorTotal,a.cliente,a.projeto||'',a.status,a.obs||''
+  ]);
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([h,...rows]);
+  ws['!cols']=[12,10,14,10,10,10,12,14,30,22,12,20].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,'Agenda');
+  const meses=getMeses();
+  const h2=['Mês','Agend.','Realizados','Pendentes','H.Prev.','H.Real.','Val.Prev.','Val.Real.'];
+  const r2=meses.map(m=>{
+    const p=agendamentos.filter(a=>a.mes===m);const r=p.filter(a=>a.status==='Realizado');
+    return[m,p.length,r.length,p.filter(a=>a.status==='Pendente').length,
+      p.reduce((s,a)=>s+a.duracao,0).toFixed(2),r.reduce((s,a)=>s+a.duracao,0).toFixed(2),
+      p.reduce((s,a)=>s+a.valorTotal,0).toFixed(2),r.reduce((s,a)=>s+a.valorTotal,0).toFixed(2)];
+  });
+  const ws2=XLSX.utils.aoa_to_sheet([h2,...r2]);
+  ws2['!cols']=[14,8,10,10,10,10,14,14].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws2,'Dashboard');
+  const n=new Date();
+  XLSX.writeFile(wb,`Agenda_Manduca_${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}.xlsx`);
+  toast('✅ Excel exportado!');
+}
+
+// ============================================================
+// GOOGLE CALENDAR SYNC
+// ============================================================
+const GCAL_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
+const GCAL_API   = 'https://www.googleapis.com/calendar/v3';
+let gTokenClient = null;
+let gAccessToken = null;
+
+function abrirConfigGoogle(){
+  const saved = localStorage.getItem('maac_gclientid')||'';
+  const per   = localStorage.getItem('maac_gperiodo')||'180';
+  document.getElementById('g-client-id').value = saved;
+  document.getElementById('g-periodo').value   = per;
+  document.getElementById('g-status').style.display = 'none';
+  document.getElementById('modal-google-bg').classList.add('open');
+}
+function fecharConfigGoogle(){
+  document.getElementById('modal-google-bg').classList.remove('open');
+}
+document.getElementById('modal-google-bg').addEventListener('click', e=>{
+  if(e.target===e.currentTarget) fecharConfigGoogle();
+});
+
+function salvarConfigGoogle(){
+  const cid = document.getElementById('g-client-id').value.trim();
+  if(!cid){ gStatus('Cole o Client ID antes de salvar.','err'); return; }
+  localStorage.setItem('maac_gclientid', cid);
+  localStorage.setItem('maac_gperiodo',  document.getElementById('g-periodo').value);
+  gStatus('Configuração salva! Iniciando autenticação…','ok');
+  setTimeout(()=>{ fecharConfigGoogle(); iniciarSyncGoogle(); }, 800);
+}
+
+function gStatus(msg, tipo){
+  const el = document.getElementById('g-status');
+  el.style.display = 'block';
+  el.style.background = tipo==='err' ? '#fee2e2' : tipo==='ok' ? '#dcfce7' : '#fef9c3';
+  el.style.color      = tipo==='err' ? '#991b1b' : tipo==='ok' ? '#166534' : '#854d0e';
+  el.textContent = msg;
+}
+
+function iniciarSyncGoogle(){
+  const cid = localStorage.getItem('maac_gclientid');
+  if(!cid){
+    toast('Configure o Client ID primeiro (botão ⚙️).', true);
+    abrirConfigGoogle();
+    return;
+  }
+  const btn = document.getElementById('btn-gsync');
+  btn.textContent = '⏳ Conectando…';
+  btn.disabled = true;
+
+  gTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: cid,
+    scope: GCAL_SCOPE,
+    callback: async (resp) => {
+      if(resp.error){ toast('Erro na autenticação: '+resp.error, true); resetBtnSync(); return; }
+      gAccessToken = resp.access_token;
+      btn.textContent = '🔄 Importando…';
+      await importarEventosGoogle();
+      resetBtnSync();
+    }
+  });
+  gTokenClient.requestAccessToken();
+}
+
+function resetBtnSync(){
+  const btn = document.getElementById('btn-gsync');
+  btn.disabled = false;
+  btn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" style="width:16px;height:16px"> Sincronizar Google';
+}
+
+async function importarEventosGoogle(){
+  const dias    = parseInt(localStorage.getItem('maac_gperiodo')||'180');
+  const agora   = new Date();
+  const fim     = new Date(); fim.setDate(fim.getDate()+dias);
+  const url     = `${GCAL_API}/calendars/primary/events?`+
+    `timeMin=${agora.toISOString()}&timeMax=${fim.toISOString()}`+
+    `&singleEvents=true&orderBy=startTime&maxResults=500`;
+  try {
+    const res  = await fetch(url, { headers:{ Authorization:'Bearer '+gAccessToken } });
+    const json = await res.json();
+    if(!json.items){ toast('Nenhum evento encontrado.', true); return; }
+
+    let novos=0, atualizados=0;
+    json.items.forEach(ev => {
+      if(!ev.start) return;
+      // ignora eventos de dia inteiro sem horário
+      const startDt = ev.start.dateTime || (ev.start.date ? ev.start.date+'T08:00:00' : null);
+      const endDt   = ev.end  && (ev.end.dateTime   || (ev.end.date   ? ev.end.date+'T09:00:00'   : null));
+      if(!startDt) return;
+
+      const dIni = new Date(startDt);
+      const dFim = endDt ? new Date(endDt) : new Date(dIni.getTime()+3600000);
+      const dataISO = dIni.toISOString().substring(0,10);
+      const horaIni = dIni.toTimeString().substring(0,5);
+      const horaFim = dFim.toTimeString().substring(0,5);
+      const durMin  = (dFim-dIni)/60000;
+      const durH    = parseFloat((durMin/60).toFixed(2));
+      const d       = new Date(dataISO+'T12:00:00');
+      const mes     = MESES[d.getMonth()]+'/'+d.getFullYear();
+      const cliente = ev.organizer && ev.organizer.self ? (ev.summary||'Google Agenda') : (ev.organizer?.displayName||ev.summary||'Google Agenda');
+      const gid     = 'gcal_'+ev.id;
+
+      // evita duplicata pelo ID do evento Google
+      const existe = agendamentos.find(a=>a.gid===gid);
+      const novoAg = {
+        gid, id: existe ? existe.id : Date.now()+Math.random(),
+        mes, mesNum: d.getMonth()+1, ano: d.getFullYear(),
+        data: dataISO, dataFmt: d.toLocaleDateString('pt-BR'),
+        dia: DIAS[d.getDay()], horaIni, horaFim,
+        duracao: durH, valorHora: 0, valorTotal: 0,
+        cliente, projeto: ev.summary||'',
+        status: ev.status==='cancelled' ? 'Cancelado' : 'Confirmado',
+        obs: ev.description||'', tipo:'Google'
+      };
+      if(existe){ Object.assign(existe, novoAg); atualizados++; }
+      else      { agendamentos.push(novoAg); novos++; }
+    });
+
+    saveData();
+    renderAgendamentos();
+    toast(`✅ Google Agenda: ${novos} novos, ${atualizados} atualizados.`);
+  } catch(e){
+    toast('Erro ao buscar eventos: '+e.message, true);
+  }
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+showPage('agendamentos');
+</script>
+</body>
+</html>
